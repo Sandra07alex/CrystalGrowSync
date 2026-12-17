@@ -1,16 +1,21 @@
 export function DashboardSkeleton() {
   return (
     <div className="animate-pulse" aria-label="Loading">
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <div className="h-5 w-36 rounded bg-slate-200" />
-          <div className="h-9 w-9 rounded-full bg-slate-200" />
+      <div className="h-[61px] border-b border-ink-800 bg-ink-900" />
+      <div className="bg-ink-900 pb-24 pt-10">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="h-3 w-40 rounded bg-white/10" />
+          <div className="mt-3 h-8 w-72 rounded bg-white/15" />
+          <div className="mt-3 h-4 w-96 max-w-full rounded bg-white/10" />
         </div>
       </div>
-      <div className="mx-auto max-w-5xl px-4 py-8">
-        <div className="h-6 w-48 rounded bg-slate-200" />
-        <div className="mt-2 h-4 w-32 rounded bg-slate-100" />
-        <div className="mt-8 h-40 rounded-xl bg-slate-100" />
+      <div className="mx-auto -mt-16 grid max-w-6xl grid-cols-2 gap-4 px-4 sm:px-6 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-32 rounded-2xl border border-frost-200 bg-white" />
+        ))}
+      </div>
+      <div className="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
+        <div className="h-72 rounded-2xl border border-frost-200 bg-white" />
       </div>
     </div>
   );

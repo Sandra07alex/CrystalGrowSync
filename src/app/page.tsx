@@ -10,8 +10,8 @@ async function RedirectToHome(): Promise<null> {
 
 export default function Home() {
   return (
-    <main className="flex flex-1 items-center justify-center bg-slate-50">
-      <Suspense fallback={<p className="text-sm text-slate-400">Loading…</p>}>
+    <main className="flex flex-1 items-center justify-center bg-ink-900">
+      <Suspense fallback={<p className="eyebrow text-glacier-300">Loading…</p>}>
         <RedirectToHome />
       </Suspense>
     </main>
