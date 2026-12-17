@@ -93,6 +93,35 @@ export async function getMyReviews(employeeId: string): Promise<Review[]> {
   return data as Review[];
 }
 
+/** id -> full_name for a set of users (e.g. every manager who wrote a review). */
+export async function getUserNames(ids: string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(ids)].filter(Boolean);
+  if (unique.length === 0) return new Map();
+  const { data, error } = await supabase.from("app_users").select("id, full_name").in("id", unique);
+  if (error) throw new Error(`Could not load names: ${error.message}`);
+  return new Map((data ?? []).map((u) => [u.id as string, u.full_name as string]));
+}
+
+/** "2026-11-28T10:00:00Z" -> "28 Nov 2026" (India time). */
+export function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+}
+
+/** True when a review was submitted after its month had ended (IST). */
+export function isLate(r: Pick<Review, "review_month" | "created_at">) {
+  const submittedMonth = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+  }).format(new Date(r.created_at)); // "2026-12"
+  return `${submittedMonth}-01` > r.review_month;
+}
+
 export async function getUserName(id: string | null): Promise<string | null> {
   if (!id) return null;
   const { data } = await supabase.from("app_users").select("full_name").eq("id", id).maybeSingle();

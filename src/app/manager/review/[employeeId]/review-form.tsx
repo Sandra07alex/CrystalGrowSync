@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { submitReview, type ReviewFormState } from "@/app/actions/reviews";
 import { COMMENT_MAX, COMMENT_MIN, DIMENSION_KEYS, RUBRIC, type DimensionKey } from "@/lib/rubric";
 import { ScoreBadge, band } from "@/components/ui";
@@ -37,10 +37,31 @@ export function ReviewForm({
   const picked = DIMENSION_KEYS.map((k) => scores[k]).filter(Boolean) as number[];
   const overall = picked.length === 3 ? picked.reduce((a, b) => a + b, 0) / 3 : null;
   const len = comment.trim().length;
-  const fe = state.fieldErrors ?? {};
+  // Server errors stay visible only until the manager fixes that field.
+  const serverFe = state.fieldErrors ?? {};
+  const fe: typeof serverFe = {
+    review_month: month === state.values?.review_month ? serverFe.review_month : undefined,
+    comment: len < COMMENT_MIN || len > COMMENT_MAX ? serverFe.comment : undefined,
+    ...Object.fromEntries(DIMENSION_KEYS.map((k) => [k, scores[k] ? undefined : serverFe[k]])),
+  };
+  const hasOpenFieldErrors = Object.values(fe).some(Boolean);
+  const formError = state.fieldErrors ? (hasOpenFieldErrors ? state.error : undefined) : state.error;
+
+  // React 19 resets a form's DOM inputs after an action submitted through the
+  // `action` prop, which wipes the selections if the server returns an error.
+  // React state is the source of truth, so submit from state ourselves:
+  // no automatic reset, and nothing is lost on a validation error.
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData();
+    fd.set("review_month", month);
+    for (const k of DIMENSION_KEYS) fd.set(k, String(scores[k] ?? ""));
+    fd.set("comment", comment);
+    startTransition(() => formAction(fd));
+  }
 
   return (
-    <form action={formAction} className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <form onSubmit={handleSubmit} noValidate className="grid gap-6 lg:grid-cols-[1fr_300px]">
       <div className="space-y-6">
         {/* Month */}
         <fieldset className="rounded-2xl border border-frost-200 bg-white p-6">
@@ -61,7 +82,7 @@ export function ReviewForm({
               >
                 <input
                   type="radio"
-                  name="review_month"
+                  name="ui_review_month"
                   value={m.value}
                   disabled={m.disabled}
                   checked={month === m.value}
@@ -113,7 +134,7 @@ export function ReviewForm({
                         >
                           <input
                             type="radio"
-                            name={k}
+                            name={`ui_${k}`}
                             value={n}
                             checked={active}
                             onChange={() => setScores((s) => ({ ...s, [k]: n }))}
@@ -148,7 +169,6 @@ export function ReviewForm({
           </p>
           <textarea
             id="comment"
-            name="comment"
             rows={6}
             maxLength={COMMENT_MAX}
             value={comment}
@@ -193,9 +213,9 @@ export function ReviewForm({
           </dl>
         </div>
 
-        {state.error && (
+        {formError && (
           <p role="alert" className="mt-4 rounded-xl bg-score-1/10 px-4 py-3 text-sm text-score-1">
-            {state.error}
+            {formError}
           </p>
         )}
 

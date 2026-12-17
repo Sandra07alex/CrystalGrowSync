@@ -71,6 +71,27 @@ How it works:
 - Every protected page re-verifies the cookie and the user's role on the server (`requireUser` in `src/lib/dal.ts`). Employees who open `/manager` are sent to `/employee`, and vice versa. A tampered or expired cookie sends you back to `/login`.
 - Wrong PIN and unknown user return the same message, so the form does not reveal which names exist.
 
+## Manager workflow
+
+1. **Roster** (`/manager`): cycle progress, team KPIs, a "needs attention" list (below 3.0 or down ≥ 0.5), and every team member with latest score, change and trend. Each row has **Review** (due) or **View** (done).
+2. **Review page** (`/manager/review/[employeeId]`):
+   - Pick the period: current month, or last month as a late review. Months already reviewed are disabled.
+   - Score Output Quality, Attendance and Teamwork 1–5. Each level shows a written anchor from a shared rubric (`src/lib/rubric.ts`), so every manager scores against the same definitions. The previous score is shown next to each area.
+   - Write the comment (min 20 characters) and see a live overall preview before submitting.
+   - The last 4 reviews are shown below the form for consistency.
+3. **Submit**: a Server Action (`src/app/actions/reviews.ts`) re-checks the session, that the employee is on this manager's team, the month, scores and comment, then inserts the row. Database errors (duplicate month, closed month, constraint) become friendly messages. On success you return to the roster with a confirmation.
+
+Reviews are final once submitted: the client has no update/delete permission (see security migration).
+
+## Employee view
+
+`/employee` shows only the signed-in employee's own reviews:
+
+- **KPIs**: latest overall (with band, e.g. "Strong"), change vs the previous review, strongest area, number of check-ins.
+- **Score breakdown**: the latest month's three scores against the employee's own averages.
+- **Score trend**: server-rendered SVG chart (no chart library) of all three areas plus the overall average, with the 3–5 "in range" band shaded.
+- **Review timeline**, newest first: each month shows the overall score and change, each area's score with its own change vs the previous month, the manager's full comment, who wrote it and when it was submitted. Reviews submitted after their month ended are tagged **Late review**.
+
 ## Roadmap
 
 | Phase | Scope | Status |
@@ -78,7 +99,7 @@ How it works:
 | 1 | Project setup (Next.js, Tailwind, Supabase client) | Done |
 | 2 | Database schema + seed data | Done |
 | 3 | Hardcoded login + role routing | Done |
-| 4 | Manager dashboard (score + comment + submit) | Planned |
-| 5 | Employee timeline | Planned |
+| 4 | Manager dashboard (score + comment + submit) | Done |
+| 5 | Employee timeline | Done |
 | 6 | AI feature | Planned |
 | 7 | Polish + deploy | Planned |

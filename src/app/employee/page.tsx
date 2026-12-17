@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/dal";
-import { formatMonth, getMyReviews, getUserName, overall } from "@/lib/data";
+import { formatMonth, getMyReviews, getUserNames, overall } from "@/lib/data";
 import { SCORE_DIMENSIONS } from "@/lib/types";
 import { AppHeader } from "@/components/app-header";
+import { ReviewTimeline } from "@/components/review-timeline";
+import { TrendChart } from "@/components/trend-chart";
 import {
   Avatar,
   Icon,
@@ -18,7 +20,10 @@ export const metadata: Metadata = { title: "My growth · CrystalGrowSync" };
 
 export default async function EmployeePage() {
   const user = await requireUser("employee");
-  const [reviews, managerName] = await Promise.all([getMyReviews(user.id), getUserName(user.manager_id)]);
+  const reviews = await getMyReviews(user.id);
+  // names of everyone who wrote a review, plus the current manager
+  const names = await getUserNames([...reviews.map((r) => r.manager_id), user.manager_id ?? ""]);
+  const managerName = user.manager_id ? (names.get(user.manager_id) ?? null) : null;
 
   const latest = reviews[0] ?? null;
   const prev = reviews[1] ?? null;
@@ -110,52 +115,51 @@ export default async function EmployeePage() {
               />
             </div>
 
-            <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-              {/* Dimension breakdown */}
-              <section>
-                <SectionTitle eyebrow={formatMonth(latest!.review_month)} title="Score breakdown" />
-                <div className="space-y-5 rounded-2xl border border-frost-200 bg-white p-6">
-                  {dimAvg.map((d) => (
-                    <div key={d.key}>
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium text-ink-900">{d.label}</p>
-                        <ScoreBadge score={d.latest!} showLabel />
+            <div className="mt-10 grid gap-8 lg:grid-cols-[340px_1fr]">
+              {/* Left rail: breakdown + chart */}
+              <aside className="space-y-8 lg:sticky lg:top-24 lg:self-start">
+                <section>
+                  <SectionTitle eyebrow={formatMonth(latest!.review_month)} title="Score breakdown" />
+                  <div className="space-y-5 rounded-2xl border border-frost-200 bg-white p-6">
+                    {dimAvg.map((d) => (
+                      <div key={d.key}>
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm font-medium text-ink-900">{d.label}</p>
+                          <ScoreBadge score={d.latest!} showLabel />
+                        </div>
+                        <div className="mt-2">
+                          <ScoreMeter score={d.latest!} />
+                        </div>
+                        <p className="mt-1.5 text-xs text-ink-600/60">
+                          Your average: {d.avg.toFixed(2)}
+                        </p>
                       </div>
-                      <div className="mt-2">
-                        <ScoreMeter score={d.latest!} />
-                      </div>
-                      <p className="mt-1.5 text-xs text-ink-600/60">
-                        Your average: {d.avg.toFixed(2)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
+                    ))}
+                  </div>
+                </section>
 
-              {/* Latest feedback */}
+                <section>
+                  <SectionTitle eyebrow="Month by month" title="Score trend" />
+                  <div className="rounded-2xl border border-frost-200 bg-white p-5">
+                    <TrendChart reviews={[...reviews].reverse()} />
+                  </div>
+                </section>
+              </aside>
+
+              {/* Timeline */}
               <section>
-                <SectionTitle eyebrow="From your manager" title="Latest feedback" />
-                <figure className="relative h-[calc(100%-3.25rem)] overflow-hidden rounded-2xl border border-frost-200 bg-white p-6">
-                  <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-glacier-400 to-glacier-700" />
-                  <blockquote className="text-[15px] leading-relaxed text-ink-800">
-                    “{latest!.comment}”
-                  </blockquote>
-                  <figcaption className="mt-5 flex items-center gap-3 border-t border-frost-100 pt-4">
-                    {managerName && <Avatar name={managerName} size="sm" />}
-                    <div>
-                      <p className="text-sm font-medium text-ink-900">{managerName ?? "Your manager"}</p>
-                      <p className="text-xs text-ink-600/60">
-                        {formatMonth(latest!.review_month)} review
-                      </p>
-                    </div>
-                  </figcaption>
-                </figure>
+                <SectionTitle
+                  eyebrow="Scores and manager feedback"
+                  title="Review timeline"
+                  action={
+                    <span className="text-xs text-ink-600/60">
+                      {reviews.length} {reviews.length === 1 ? "review" : "reviews"}
+                    </span>
+                  }
+                />
+                <ReviewTimeline reviews={reviews} names={names} />
               </section>
             </div>
-
-            <p className="mt-8 text-xs text-ink-600/50">
-              Full month-by-month timeline arrives in Phase 5.
-            </p>
           </>
         )}
       </main>

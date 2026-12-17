@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireUser } from "@/lib/dal";
 import { currentMonthIST, formatMonth, getTeam, overall, type TeamMember } from "@/lib/data";
 import { AppHeader } from "@/components/app-header";
@@ -18,11 +19,13 @@ function summarize(m: TeamMember, month: string) {
   return { latest, latestScore, delta, trend, reviewedThisMonth, attention };
 }
 
-export default async function ManagerPage() {
+export default async function ManagerPage({ searchParams }: PageProps<"/manager">) {
   const user = await requireUser("manager");
   const month = currentMonthIST();
   const team = await getTeam(user.id);
   const rows = team.map((m) => ({ member: m, ...summarize(m, month) }));
+  const { saved } = await searchParams;
+  const savedRow = typeof saved === "string" ? rows.find((r) => r.member.id === saved) : undefined;
 
   const reviewed = rows.filter((r) => r.reviewedThisMonth).length;
   const scored = rows.filter((r) => r.latestScore !== null);
@@ -97,6 +100,19 @@ export default async function ManagerPage() {
           />
         </div>
 
+        {savedRow?.latest && (
+          <div
+            role="status"
+            className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-score-5/30 bg-white px-5 py-4 shadow-sm"
+          >
+            <p className="text-sm text-ink-800">
+              <span className="font-semibold text-[#0b8a7e]">✓ Review saved.</span>{" "}
+              {savedRow.member.full_name} · {formatMonth(savedRow.latest.review_month)}
+            </p>
+            <ScoreBadge score={savedRow.latestScore!} showLabel />
+          </div>
+        )}
+
         {/* Attention strip */}
         {attention.length > 0 && (
           <div className="mt-8 rounded-2xl border border-score-2/30 bg-score-2/5 p-5">
@@ -164,24 +180,33 @@ export default async function ManagerPage() {
                       <Sparkline values={r.trend} />
                     </td>
                     <td className="px-5 py-3.5 text-right">
-                      {r.reviewedThisMonth ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-score-5/10 px-2.5 py-1 text-xs font-semibold text-[#0b8a7e]">
-                          ✓ Reviewed
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-glacier-500/10 px-2.5 py-1 text-xs font-semibold text-glacier-700">
-                          <span className="h-1.5 w-1.5 rounded-full bg-glacier-500" /> Due
-                        </span>
-                      )}
+                      <div className="flex items-center justify-end gap-3">
+                        {r.reviewedThisMonth ? (
+                          <span className="hidden items-center gap-1 rounded-full bg-score-5/10 px-2.5 py-1 text-xs font-semibold text-[#0b8a7e] md:inline-flex">
+                            ✓ Reviewed
+                          </span>
+                        ) : (
+                          <span className="hidden items-center gap-1 rounded-full bg-glacier-500/10 px-2.5 py-1 text-xs font-semibold text-glacier-700 md:inline-flex">
+                            <span className="h-1.5 w-1.5 rounded-full bg-glacier-500" /> Due
+                          </span>
+                        )}
+                        <Link
+                          href={`/manager/review/${r.member.id}`}
+                          className={
+                            r.reviewedThisMonth
+                              ? "rounded-lg border border-frost-300 px-3 py-1.5 text-xs font-semibold text-ink-700 transition hover:bg-frost-50"
+                              : "rounded-lg bg-ink-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-ink-800"
+                          }
+                        >
+                          {r.reviewedThisMonth ? "View" : "Review"}
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-xs text-ink-600/50">
-            Review form for each team member arrives in Phase 4.
-          </p>
         </section>
       </main>
     </>
