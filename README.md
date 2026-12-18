@@ -91,7 +91,7 @@ Reviews are final once submitted: the client has no update/delete permission (se
 `/employee` shows only the signed-in employee's own reviews:
 
 - **Latest review**: the manager's comment, the overall score and its change, and each area with your average. Next to it, your strongest area and a focus area with what the next score up looks like.
-- **Score trend**: SVG chart (no chart library) that shows the overall score or one area at a time, with the 3–5 "in range" band shaded.
+- **Score graphs**, first on the page: one full-width SVG chart at a time (overall, then each area), changed with tabs, arrows or a swipe. The 3–5 "in range" band is shaded.
 - **Earlier reviews**, newest first: each month shows its overall score and change, and opens to show each area's score with its own change, the manager's full comment, who wrote it and when. Reviews submitted after their month ended are tagged **Late review**.
 
 ## AI features

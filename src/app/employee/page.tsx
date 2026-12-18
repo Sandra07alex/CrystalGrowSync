@@ -6,7 +6,8 @@ import { DIMENSION_KEYS, RUBRIC, type DimensionKey } from "@/lib/rubric";
 import type { Score } from "@/lib/types";
 import { AppHeader } from "@/components/app-header";
 import { LatestReview, ReviewTimeline } from "@/components/review-timeline";
-import { TrendChart, type ScorePoint } from "@/components/trend-chart";
+import { ChartSlider, type Slide } from "@/components/charts/chart-slider";
+import { TrendChart } from "@/components/trend-chart";
 import { GrowthPlanSection } from "./growth-plan";
 import { Avatar, PageHeader, ScoreBadge, SectionTitle } from "@/components/ui";
 
@@ -32,13 +33,35 @@ export default async function EmployeePage() {
   const ranked = latest
     ? [...DIMENSION_KEYS].sort((a, b) => latest[b] - latest[a] || averages[b] - averages[a])
     : [];
-  const points: ScorePoint[] = [...reviews].reverse().map((r) => ({
-    month: r.review_month,
-    overall: overall(r),
-    output_quality: r.output_quality,
-    attendance: r.attendance,
-    teamwork: r.teamwork,
-  }));
+  // one graph per slide: overall first, then each area
+  const oldestFirst = [...reviews].reverse();
+  const slides: Slide[] =
+    latest && prev
+      ? [
+          {
+            key: "overall",
+            label: "Overall",
+            content: (
+              <TrendChart
+                label="Overall score"
+                points={oldestFirst.map((r) => ({ month: r.review_month, value: overall(r) }))}
+                note="The average of your three areas each month."
+              />
+            ),
+          },
+          ...DIMENSION_KEYS.map((k) => ({
+            key: k,
+            label: RUBRIC[k].label,
+            content: (
+              <TrendChart
+                label={RUBRIC[k].label}
+                points={oldestFirst.map((r) => ({ month: r.review_month, value: r[k] }))}
+                note={RUBRIC[k].levels[latest[k]]}
+              />
+            ),
+          })),
+        ]
+      : [];
 
   return (
     <>
@@ -60,6 +83,8 @@ export default async function EmployeePage() {
           </div>
         ) : (
           <>
+            {slides.length > 0 && <ChartSlider label="Score graphs" slides={slides} />}
+
             <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_340px]">
               <LatestReview review={latest} prev={prev} averages={averages} names={names} />
               <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-1">
@@ -72,19 +97,10 @@ export default async function EmployeePage() {
 
             {growth.ready && <GrowthPlanSection plans={growth.plans} reviews={reviews} />}
 
-            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
-              <section className="min-w-0 lg:order-2">
-                <SectionTitle title="Score trend" />
-                <div className="rounded-2xl border border-frost-200 bg-white p-5">
-                  <TrendChart points={points} />
-                </div>
-              </section>
-
-              <section id="timeline" className="min-w-0 scroll-mt-32 md:scroll-mt-24">
-                <SectionTitle title="Earlier reviews" />
-                <ReviewTimeline reviews={reviews} names={names} />
-              </section>
-            </div>
+            <section id="timeline" className="mt-8 scroll-mt-32 md:scroll-mt-24">
+              <SectionTitle title="Earlier reviews" />
+              <ReviewTimeline reviews={reviews} names={names} />
+            </section>
           </>
         )}
       </main>

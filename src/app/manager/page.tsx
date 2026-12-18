@@ -7,6 +7,7 @@ import { DIMENSION_KEYS } from "@/lib/rubric";
 import type { Review } from "@/lib/types";
 import { AppHeader } from "@/components/app-header";
 import { Avatar, Icon, PageHeader, ScoreBadge, bandLevel } from "@/components/ui";
+import { ChartSlider } from "@/components/charts/chart-slider";
 import { ScoreDistribution } from "@/components/charts/score-distribution";
 import { TeamTrend, type TrendPoint } from "@/components/charts/team-trend";
 import { TeamTable, type TeamRow } from "./team-table";
@@ -168,6 +169,48 @@ export default async function ManagerPage({ searchParams }: PageProps<"/manager"
           </div>
         )}
 
+        {/* Graphs first, one full-width slide each */}
+        {scored.length > 0 && (
+          <ChartSlider
+            label="Team graphs"
+            slides={[
+              { key: "average", label: "Team average", content: <TeamTrend points={trend} /> },
+              {
+                key: "spread",
+                label: "Score spread",
+                content: (
+                  <div className="grid gap-6 lg:grid-cols-[260px_1fr] lg:items-center lg:gap-10">
+                    <div>
+                      <h2 className="font-semibold text-ink-900">Score spread</h2>
+                      <p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums text-ink-900">
+                        {(inRangeNow * 100).toFixed(0)}%
+                      </p>
+                      <p className="mt-1 text-sm text-ink-700">of the team scores 3.0 or higher</p>
+                      <p className="mt-1 text-sm text-muted">
+                        {inRangeDelta === null ? (
+                          "First review cycle"
+                        ) : (
+                          <>
+                            <span className={`font-semibold ${inRangeDelta > 0 ? "text-good" : inRangeDelta < 0 ? "text-warn" : ""}`}>
+                              {inRangeDelta > 0 ? "+" : ""}
+                              {inRangeDelta.toFixed(0)} pts
+                            </span>{" "}
+                            vs. each person&apos;s previous review
+                          </>
+                        )}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <ScoreDistribution counts={distribution} />
+                      <p className="mt-5 text-xs text-muted">People by their latest overall score.</p>
+                    </div>
+                  </div>
+                ),
+              },
+            ]}
+          />
+        )}
+
         {/* This cycle: what is left to do, and who needs it most */}
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
           <section className="min-w-0 rounded-2xl border border-frost-200 bg-white p-5 sm:p-6">
@@ -231,41 +274,6 @@ export default async function ManagerPage({ searchParams }: PageProps<"/manager"
             <TeamTable rows={tableRows} monthLabel={formatMonth(month, "short")} />
           </div>
         </Card>
-
-        {/* Team health */}
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-          <Card icon={Icon.trendUp} title="Team average">
-            <div className="px-5 pb-6 pt-4 sm:px-6">
-              <TeamTrend points={trend} />
-            </div>
-          </Card>
-
-          <Card icon={Icon.gauge} title="Score spread">
-            <div className="px-5 pb-6 pt-4 sm:px-6">
-              <p className="flex items-baseline gap-2">
-                <span className="text-4xl font-semibold tracking-tight tabular-nums text-ink-900">
-                  {scored.length ? `${(inRangeNow * 100).toFixed(0)}%` : "—"}
-                </span>
-                <span className="text-sm text-muted">score 3.0 or higher</span>
-              </p>
-              <p className="mb-6 mt-1 text-sm text-muted">
-                {inRangeDelta === null ? (
-                  "First review cycle"
-                ) : (
-                  <>
-                    <span className={`font-semibold ${inRangeDelta > 0 ? "text-good" : inRangeDelta < 0 ? "text-warn" : ""}`}>
-                      {inRangeDelta > 0 ? "+" : ""}
-                      {inRangeDelta.toFixed(0)} pts
-                    </span>{" "}
-                    vs. each person&apos;s previous review
-                  </>
-                )}
-              </p>
-              <ScoreDistribution counts={distribution} />
-              <p className="mt-4 text-xs text-muted">People by their latest overall score.</p>
-            </div>
-          </Card>
-        </div>
 
         <Card id="activity" icon={Icon.calendar} title="Recent activity" className="mt-6 overflow-hidden">
           {recent.length === 0 ? (

@@ -58,9 +58,10 @@ export function TeamTrend({ points }: { points: TrendPoint[] }) {
   const hp = hover !== null ? points[hover] : null;
 
   return (
-    <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="grid gap-6 lg:grid-cols-[260px_1fr] lg:items-center lg:gap-10">
+      <div className="flex flex-wrap items-end justify-between gap-4 lg:flex-col lg:items-start">
         <div>
+          <h2 className="mb-2 font-semibold text-ink-900">Team average</h2>
           <p className="flex items-baseline gap-2">
             <span className="text-4xl font-semibold tracking-tight text-ink-900 tabular-nums">{vals[leadIdx].toFixed(2)}</span>
             <span className="text-sm text-muted">{lead.fullLabel}</span>
@@ -104,7 +105,7 @@ export function TeamTrend({ points }: { points: TrendPoint[] }) {
         </label>
       </div>
 
-      <div className="relative mt-4">
+      <div className="relative min-w-0">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" onMouseLeave={() => setHover(null)} role="img" aria-label={`Team average by month: ${points.map((p, i) => `${p.fullLabel} ${vals[i].toFixed(2)}${p.partial ? " (partial)" : ""}`).join(", ")}`}>
           <defs>
             <linearGradient id="trend-area" x1="0" y1="0" x2="0" y2="1">
@@ -115,13 +116,13 @@ export function TeamTrend({ points }: { points: TrendPoint[] }) {
           {[1, 2, 3, 4, 5].map((v) => (
             <g key={v}>
               <line x1={pl} x2={W - pr} y1={y(v)} y2={y(v)} stroke="var(--color-frost-200)" strokeDasharray={v === 3 ? "0" : "3 5"} />
-              <text x={pl - 10} y={y(v) + 4} textAnchor="end" className="text-[19px] sm:text-[12px]" fill="var(--color-muted)">
+              <text x={pl - 10} y={y(v) + 4} textAnchor="end" className="text-[19px] sm:text-[12px] lg:text-[9px]" fill="var(--color-muted)">
                 {v}
               </text>
             </g>
           ))}
           {points.map((p, i) => (
-            <text key={p.fullLabel} x={x(i)} y={H - 6} textAnchor="middle" className="text-[19px] sm:text-[12px]" fill="var(--color-muted)" fontWeight={hover === i ? 600 : 400}>
+            <text key={p.fullLabel} x={x(i)} y={H - 6} textAnchor="middle" className="text-[19px] sm:text-[12px] lg:text-[9px]" fill="var(--color-muted)" fontWeight={hover === i ? 600 : 400}>
               {p.label}
             </text>
           ))}
@@ -134,7 +135,7 @@ export function TeamTrend({ points }: { points: TrendPoint[] }) {
 
           {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={pt} y2={H - pb} stroke="var(--color-glacier-500)" strokeDasharray="3 4" />}
           {vals.map((v, i) => (
-            <circle key={i} cx={x(i)} cy={y(v)} r={hover === i || i === leadIdx ? 5.5 : 3.5} fill="white" stroke="var(--color-glacier-600)" strokeWidth="2.5" />
+            <circle key={i} cx={x(i)} cy={y(v)} r={hover === i || i === leadIdx ? 4.5 : 3} fill="white" stroke="var(--color-glacier-600)" strokeWidth="2.5" />
           ))}
 
           {/* hover hit-areas */}
@@ -156,8 +157,8 @@ export function TeamTrend({ points }: { points: TrendPoint[] }) {
 
         {hp && hover !== null && (
           <div
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-xl bg-ink-900 px-3 py-2 text-xs text-white shadow-lg"
-            style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(vals[hover]) / H) * 100}%`, marginTop: -12 }}
+            className="pointer-events-none absolute whitespace-nowrap rounded-xl bg-ink-900 px-3 py-2 text-xs text-white shadow-lg"
+            style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(vals[hover]) / H) * 100}%`, marginTop: -12, transform: `translate(${hover === 0 ? -15 : hover === n - 1 ? -85 : -50}%, -100%)` }}
           >
             <p className="font-semibold">{hp.fullLabel}</p>
             <p className="mt-0.5 tabular-nums text-frost-200">
