@@ -1,6 +1,10 @@
 # CrystalGrowSync
 
-Internal tool for Crystal Group to run monthly performance check-ins for a team of 20.
+A web app for Crystal Group to run monthly performance check-ins for a team of 20.
+
+**Live app:** https://crystal-grow-sync.vercel.app/
+
+To try it, choose **Manager** or **Employee** on the sign-in form and select **Quick demo**. All data is demo data, shared by every visitor.
 
 - **Managers** score each team member monthly (1–5) on Output Quality, Attendance and Teamwork, with a written comment.
 - **Employees** see their score history and manager feedback as a timeline.
@@ -8,25 +12,35 @@ Internal tool for Crystal Group to run monthly performance check-ins for a team 
 
 ## Tech stack
 
-- Next.js (App Router, TypeScript) + Tailwind CSS
-- Supabase (Postgres)
-- Google Gemini API (free tier)
+| Part | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS 4 |
+| Charts | Custom SVG components |
+| Database | Supabase (Postgres) |
+| Sessions | Signed JWT cookies (`jose`) |
+| AI | Google Gemini API (free tier) |
+| Hosting | Vercel |
 
 ## Getting started
 
+Needs Node.js 20.9 or later.
+
 ```bash
+git clone https://github.com/Sandra07alex/CrystalGrowSync.git
+cd CrystalGrowSync
 npm install
 cp .env.example .env.local   # then fill in the Supabase, session and Gemini values
 npm run dev
 ```
 
-Open http://localhost:3000.
+Set up the database (below), then open http://localhost:3000.
 
 ## Database setup (Supabase)
 
 1. Create a free project at https://supabase.com.
 2. In **SQL Editor**, run `supabase/migrations/20261217000000_init_schema.sql`.
-3. Then run `supabase/seed.sql` (safe to re-run; it resets the demo data).
+3. Then run `supabase/seed.sql` (re-running it deletes all users, reviews and growth plans, then restores the demo data).
 4. Then run `supabase/migrations/20261217010000_security_hardening.sql` (least-privilege grants, tighter insert policy).
 5. Then run `supabase/migrations/20261218000000_growth_plans.sql` (AI growth plans).
 6. Copy the project URL and anon key from **Project Settings → API** into `.env.local`.
@@ -69,7 +83,7 @@ The sign-in panel has a **Manager / Employee toggle**. It filters the name list 
 | Employee | any of the 20 employees, e.g. Anjali Thomas | `/employee` |
 
 How it works:
-- A Server Action checks the PIN on the server (the PIN never reaches the browser bundle).
+- A Server Action checks the PIN on the server. The sign-in form also shows the PIN, on purpose, so reviewers can try both roles.
 - On success it sets an **httpOnly, signed JWT cookie** (`jose`, HS256, 7 days) holding only the user id and role. Signed with `SESSION_SECRET`.
 - Every protected page re-verifies the cookie and the user's role on the server (`requireUser` in `src/lib/dal.ts`). Employees who open `/manager` are sent to `/employee`, and vice versa. A tampered or expired cookie sends you back to `/login`.
 - Wrong PIN and unknown user return the same message, so the form does not reveal which names exist.
@@ -81,7 +95,7 @@ How it works:
    - Pick the period: current month, or last month as a late review. Months already reviewed are disabled.
    - Score Output Quality, Attendance and Teamwork 1–5. Each level shows a written anchor from a shared rubric (`src/lib/rubric.ts`), so every manager scores against the same definitions. The previous score is shown next to each area.
    - Write the comment (min 20 characters) and see a live overall preview before submitting.
-   - The last 4 reviews are shown below the form for consistency.
+   - All earlier reviews are shown below the form for consistency.
 3. **Submit**: a Server Action (`src/app/actions/reviews.ts`) re-checks the session, that the employee is on this manager's team, the month, scores and comment, then inserts the row. Database errors (duplicate month, closed month, constraint) become friendly messages. On success you return to the roster with a confirmation.
 
 Reviews are final once submitted: the client has no update/delete permission (see security migration).
@@ -94,7 +108,7 @@ Reviews are final once submitted: the client has no update/delete permission (se
 - **Score graphs**, first on the page: one full-width SVG chart at a time (overall, then each area), changed with tabs, arrows or a swipe. The 3–5 "in range" band is shaded.
 - **Earlier reviews**, newest first: each month shows its overall score and change, and opens to show each area's score with its own change, the manager's full comment, who wrote it and when. Reviews submitted after their month ended are tagged **Late review**.
 
-## AI features
+## Note on AI use
 
 Monthly reviews tend to fail in two ways: managers judge the month in isolation and write vague comments, and employees read the feedback but do nothing with it. The AI works on those two problems.
 
@@ -115,7 +129,27 @@ Monthly reviews tend to fail in two ways: managers judge the month in isolation 
 - Names of everyone in `app_users` are replaced with placeholders before a prompt is sent, because Google may use free-tier content to improve its products. Comments, scores and job titles are still sent, so use a paid tier for real staff data.
 - If the AI fails or hits its limit, reviews and timelines keep working.
 
+**How a request works**
+1. The server checks the user's role and calculates averages and changes, so the model does no arithmetic.
+2. Known names are masked, and the scores, comments and scoring definitions are sent to Gemini.
+3. Gemini returns structured JSON. If the first model fails, the second is tried.
+4. The app drops unsupported claims, restores the names and labels the result as AI.
+
+**AI used in development:** Claude Code was used as a coding assistant and to draft documentation.
+
 **Setup:** create a free key at https://aistudio.google.com/apikey, put it in `.env.local` as `AI_API_KEY`, and restart the server. The key stays on the server. The default model is `gemini-3.5-flash-lite` (answers in seconds), with `gemini-4-hydrogen` as a fallback; change them with `AI_MODEL`. All provider code is in `src/lib/ai/provider.ts`.
+
+## Deployment
+
+The app runs on Vercel. To deploy your own copy, import the repository, add the variables from `.env.example`, and deploy. AI requests can take up to 60 seconds.
+
+## Known limitations
+
+This is a prototype. Before it handles real staff data, it needs:
+- Individual logins in place of the shared PIN, and a limit on sign-in attempts.
+- Per-user database policies. Today, anyone with the project URL and anon key can read all records and add new ones.
+- A paid AI tier, for privacy.
+- A way to correct submitted reviews, and automated tests.
 
 ## Roadmap
 
@@ -127,4 +161,4 @@ Monthly reviews tend to fail in two ways: managers judge the month in isolation 
 | 4 | Manager dashboard (score + comment + submit) | Done |
 | 5 | Employee timeline | Done |
 | 6 | AI review coach + growth plans | Done |
-| 7 | Polish + deploy | Planned |
+| 7 | Polish + deploy | Done |
