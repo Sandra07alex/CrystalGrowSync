@@ -42,6 +42,8 @@ export function LoginForm({
     return q ? people.filter((p) => `${p.full_name} ${p.job_title} ${p.department}`.toLowerCase().includes(q)) : people;
   }, [people, query]);
 
+  const departments = useMemo(() => [...new Set(employees.map((p) => p.department ?? "Other"))].sort(), [employees]);
+
   function switchRole(next: Role) {
     if (next === role) return;
     setRole(next);
@@ -159,15 +161,45 @@ export function LoginForm({
       {/* Person picker */}
       <div>
         <div className="flex items-center justify-between">
-          <p className="eyebrow text-ink-600/80">Who are you?</p>
-          {selected && (
+          <label htmlFor={role === "employee" ? "employee-select" : undefined} className="eyebrow text-ink-600/80">
+            Who are you?
+          </label>
+          {role === "manager" && selected && (
             <button type="button" onClick={() => setUsername("")} className="text-xs font-medium text-glacier-700 hover:underline">
               Change
             </button>
           )}
         </div>
 
-        {selected ? (
+        {role === "employee" ? (
+          <div className="relative mt-2">
+            {/* No auto-focus to the PIN here: it would interrupt arrow-key browsing. */}
+            <select
+              id="employee-select"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="min-h-12 w-full cursor-pointer appearance-none truncate rounded-xl border border-frost-300 bg-white py-2.5 pl-3.5 pr-10 text-sm font-medium text-ink-900 focus:border-glacier-500 focus:outline-none focus:ring-4 focus:ring-glacier-500/15"
+            >
+              <option value="" disabled>
+                Select your name
+              </option>
+              {departments.map((dept) => (
+                <optgroup key={dept} label={dept}>
+                  {employees
+                    .filter((u) => (u.department ?? "Other") === dept)
+                    .map((u) => (
+                      <option key={u.username} value={u.username}>
+                        {u.full_name} · {u.job_title}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+            <svg viewBox="0 0 24 24" className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
+        ) : selected ? (
           <div className="mt-2 flex items-center gap-3 rounded-2xl border border-glacier-500/40 bg-glacier-500/5 p-3 ring-4 ring-glacier-500/10">
             <Avatar name={selected.full_name} />
             <div className="min-w-0">
@@ -188,7 +220,7 @@ export function LoginForm({
                 className="mb-2 w-full rounded-xl border border-frost-200 bg-white px-3.5 py-2 text-sm text-ink-900 placeholder:text-ink-600/40 focus:border-glacier-500 focus:outline-none focus:ring-4 focus:ring-glacier-500/15"
               />
             )}
-            <div className={`grid gap-2 overflow-y-auto pr-1 ${role === "manager" ? "grid-cols-1" : "max-h-52 grid-cols-2"}`}>
+            <div className="grid max-h-52 gap-2 overflow-y-auto pr-1">
               {filtered.map((u) => (
                 <button
                   key={u.username}
@@ -199,13 +231,13 @@ export function LoginForm({
                   <Avatar name={u.full_name} size="sm" />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-ink-900">
-                      {role === "manager" ? u.full_name : u.full_name.split(" ")[0]}
+                      {u.full_name}
                     </span>
                     <span className="block truncate text-[11px] text-ink-600/60">{u.job_title}</span>
                   </span>
                 </button>
               ))}
-              {filtered.length === 0 && <p className="col-span-2 py-4 text-center text-sm text-ink-600/60">No one matches “{query}”.</p>}
+              {filtered.length === 0 && <p className="py-4 text-center text-sm text-ink-600/60">No one matches “{query}”.</p>}
             </div>
           </div>
         )}
