@@ -8,9 +8,9 @@ import { CreatePlanButton } from "./create-plan-button";
 
 const STATUS: Record<ProgressStatus, { label: string; cls: string }> = {
   waiting: { label: "Waiting for next review", cls: "bg-frost-100 text-ink-600" },
-  reached: { label: "Target reached", cls: "bg-score-5/10 text-[#0b8a7e]" },
+  reached: { label: "Target reached", cls: "bg-score-5/10 text-good" },
   holding: { label: "No change yet", cls: "bg-ink-600/8 text-ink-600" },
-  slipped: { label: "Lower than at start", cls: "bg-score-2/10 text-[#9a5413]" },
+  slipped: { label: "Lower than at start", cls: "bg-score-2/10 text-warn" },
 };
 
 /** Strengths, improvement areas and goals, with progress taken from later reviews. */
@@ -20,7 +20,7 @@ export function GrowthPlanSection({ plans, reviews }: { plans: GrowthPlan[]; rev
 
   if (!plan) {
     return (
-      <section id="growth-plan" className="mt-10 scroll-mt-24 rounded-2xl border border-glacier-500/30 bg-white p-6 sm:p-8">
+      <section id="growth-plan" className="mt-8 scroll-mt-32 md:scroll-mt-24 rounded-2xl border border-glacier-500/30 bg-white p-6 sm:p-8">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold tracking-tight text-ink-900">Your growth plan</h2>
           <AiTag />
@@ -38,7 +38,7 @@ export function GrowthPlanSection({ plans, reviews }: { plans: GrowthPlan[]; rev
   const progress = planProgress(plan, reviews);
 
   return (
-    <section id="growth-plan" className="mt-10 scroll-mt-24">
+    <section id="growth-plan" className="mt-8 scroll-mt-32 md:scroll-mt-24">
       <SectionTitle
         eyebrow={`Based on reviews up to ${shortMonth(plan.based_on_month)}`}
         title="Your growth plan"
@@ -68,7 +68,7 @@ export function GrowthPlanSection({ plans, reviews }: { plans: GrowthPlan[]; rev
           <EvidenceList title="Where you can improve" items={plan.improvements} />
         </div>
 
-        <p className="mt-8 border-t border-frost-100 pt-4 text-xs text-ink-600/70">
+        <p className="mt-8 border-t border-frost-100 pt-4 text-xs text-muted">
           Written by AI from your reviews, so it can be wrong. Scores and progress come straight from your reviews. Talk
           to your manager if something looks off.
         </p>
@@ -122,17 +122,17 @@ function Goal({ goal: g, startMonth }: { goal: GoalProgress; startMonth: string 
       <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
         {points.map((p, i) => (
           <div key={p.month}>
-            <dt className="text-xs text-ink-600/70">{i === 0 ? `Start, ${shortMonth(p.month)}` : shortMonth(p.month)}</dt>
+            <dt className="text-xs text-muted">{i === 0 ? `Start, ${shortMonth(p.month)}` : shortMonth(p.month)}</dt>
             <dd className="text-xl font-semibold tabular-nums text-ink-900">{p.score}</dd>
           </div>
         ))}
         <div>
-          <dt className="text-xs text-ink-600/70">{g.baseline === 5 ? "Target, keep" : "Target"}</dt>
+          <dt className="text-xs text-muted">{g.baseline === 5 ? "Target, keep" : "Target"}</dt>
           <dd className="text-xl font-semibold tabular-nums text-glacier-700">{g.target}</dd>
         </div>
       </dl>
 
-      <ol className="mt-4 list-decimal space-y-1.5 pl-4 text-sm leading-relaxed text-ink-700 marker:text-ink-600/60">
+      <ol className="mt-4 list-decimal space-y-1.5 pl-4 text-sm leading-relaxed text-ink-700 marker:text-muted">
         {g.steps.map((s, i) => (
           <li key={i}>{s}</li>
         ))}

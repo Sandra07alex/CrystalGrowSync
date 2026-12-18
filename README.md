@@ -90,10 +90,9 @@ Reviews are final once submitted: the client has no update/delete permission (se
 
 `/employee` shows only the signed-in employee's own reviews:
 
-- **KPIs**: latest overall (with band, e.g. "Strong"), change vs the previous review, strongest area, number of check-ins.
-- **Score breakdown**: the latest month's three scores against the employee's own averages.
-- **Score trend**: server-rendered SVG chart (no chart library) of all three areas plus the overall average, with the 3–5 "in range" band shaded.
-- **Review timeline**, newest first: each month shows the overall score and change, each area's score with its own change vs the previous month, the manager's full comment, who wrote it and when it was submitted. Reviews submitted after their month ended are tagged **Late review**.
+- **Latest review**: the manager's comment, the overall score and its change, and each area with your average. Next to it, your strongest area and a focus area with what the next score up looks like.
+- **Score trend**: SVG chart (no chart library) that shows the overall score or one area at a time, with the 3–5 "in range" band shaded.
+- **Earlier reviews**, newest first: each month shows its overall score and change, and opens to show each area's score with its own change, the manager's full comment, who wrote it and when. Reviews submitted after their month ended are tagged **Late review**.
 
 ## AI features
 

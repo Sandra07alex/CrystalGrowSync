@@ -18,7 +18,7 @@ export function AiTag({ dark = false }: { dark?: boolean }) {
 /** The review months behind a claim, so people can check it. */
 export function Months({ months }: { months: string[] }) {
   return (
-    <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-ink-600/70">
+    <p className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
       Based on
       {months.map((m) => (
         <span key={m} className="rounded bg-frost-100 px-1.5 py-0.5 font-medium text-ink-700">

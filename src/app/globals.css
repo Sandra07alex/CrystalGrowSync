@@ -33,6 +33,12 @@
   --color-score-3: #94a3b8;
   --color-score-4: #18a8e6;
   --color-score-5: #12b5a5;
+
+  /* text colours, all at least 4.5:1 on white, frost-50 and score tints */
+  --color-muted: #4a6482;
+  --color-good: #08756a;
+  --color-warn: #9a5413;
+  --color-bad: #b92b30;
 }
 
 body {

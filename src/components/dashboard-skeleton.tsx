@@ -10,12 +10,12 @@ export function DashboardSkeleton() {
             <div className="mt-2 h-4 w-40 rounded bg-frost-100" />
           </div>
         </div>
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.2fr_1.6fr]">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-80 rounded-3xl border border-frost-200 bg-white" />
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          {[0, 1].map((i) => (
+            <div key={i} className="h-56 rounded-2xl border border-frost-200 bg-white" />
           ))}
         </div>
-        <div className="mt-6 h-72 rounded-3xl border border-frost-200 bg-white" />
+        <div className="mt-6 h-96 rounded-2xl border border-frost-200 bg-white" />
       </div>
     </div>
   );

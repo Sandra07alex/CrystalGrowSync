@@ -2,18 +2,25 @@ import type { ReactNode } from "react";
 
 /* ---------- score helpers ---------- */
 
-const SCORE_STYLES = {
-  1: { label: "Critical", chip: "bg-score-1/10 text-score-1 ring-score-1/25", bar: "bg-score-1" },
-  2: { label: "Below range", chip: "bg-score-2/10 text-[#c9721f] ring-score-2/30", bar: "bg-score-2" },
+export const SCORE_STYLES = {
+  1: { label: "Critical", chip: "bg-score-1/10 text-bad ring-score-1/25", bar: "bg-score-1" },
+  2: { label: "Below range", chip: "bg-score-2/10 text-warn ring-score-2/30", bar: "bg-score-2" },
   3: { label: "In range", chip: "bg-ink-600/8 text-ink-600 ring-ink-600/15", bar: "bg-score-3" },
   4: { label: "Strong", chip: "bg-score-4/10 text-glacier-700 ring-score-4/25", bar: "bg-score-4" },
-  5: { label: "Excellent", chip: "bg-score-5/10 text-[#0b8a7e] ring-score-5/30", bar: "bg-score-5" },
+  5: { label: "Excellent", chip: "bg-score-5/10 text-good ring-score-5/30", bar: "bg-score-5" },
 } as const;
 
-/** Maps an average (1.00–5.00) onto the nearest band. */
+/**
+ * Nearest band (1–5) for an average. Anything under 3.0 stays out of range:
+ * 2.67 would round to 3, but must never be shown as "In range".
+ */
+export function bandLevel(score: number) {
+  const nearest = Math.min(5, Math.max(1, Math.round(score)));
+  return (score < 3 ? Math.min(2, nearest) : nearest) as keyof typeof SCORE_STYLES;
+}
+
 export function band(score: number) {
-  const k = Math.min(5, Math.max(1, Math.round(score))) as keyof typeof SCORE_STYLES;
-  return SCORE_STYLES[k];
+  return SCORE_STYLES[bandLevel(score)];
 }
 
 export function ScoreBadge({ score, showLabel = false }: { score: number; showLabel?: boolean }) {
@@ -23,7 +30,7 @@ export function ScoreBadge({ score, showLabel = false }: { score: number; showLa
       className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums ring-1 ring-inset ${b.chip}`}
     >
       {score.toFixed(score % 1 === 0 ? 0 : 2)}
-      {showLabel && <span className="font-medium opacity-80">· {b.label}</span>}
+      {showLabel && <span className="font-medium">· {b.label}</span>}
     </span>
   );
 }
@@ -40,14 +47,14 @@ export function ScoreMeter({ score }: { score: number }) {
 
 /** Tiny trend line for 1–5 scores, oldest -> newest. */
 export function Sparkline({ values, className = "h-8 w-24" }: { values: number[]; className?: string }) {
-  if (values.length < 2) return <span className="text-xs text-ink-600/40">—</span>;
+  if (values.length < 2) return <span className="text-xs text-muted">—</span>;
   const w = 96, h = 32, pad = 3;
   const x = (i: number) => pad + (i * (w - pad * 2)) / (values.length - 1);
   const y = (v: number) => h - pad - ((v - 1) / 4) * (h - pad * 2);
   const d = values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const last = values[values.length - 1];
-  const up = last >= values[0];
-  const color = up ? "var(--color-score-5)" : "var(--color-score-2)";
+  // One neutral colour: up/down is the job of <Delta>, which compares months.
+  const color = "var(--color-glacier-500)";
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className={className} aria-hidden>
       <line x1={pad} x2={w - pad} y1={y(3)} y2={y(3)} stroke="var(--color-frost-200)" strokeDasharray="2 3" />
@@ -58,9 +65,9 @@ export function Sparkline({ values, className = "h-8 w-24" }: { values: number[]
 }
 
 export function Delta({ value }: { value: number | null }) {
-  if (value === null) return <span className="text-xs text-ink-600/40">—</span>;
+  if (value === null) return <span className="text-xs text-muted">—</span>;
   const flat = Math.abs(value) < 0.005;
-  const cls = flat ? "text-ink-600/60" : value > 0 ? "text-[#0b8a7e]" : "text-[#c9721f]";
+  const cls = flat ? "text-muted" : value > 0 ? "text-good" : "text-warn";
   return (
     <span className={`text-xs font-semibold tabular-nums ${cls}`}>
       {flat ? "±0.00" : `${value > 0 ? "▲" : "▼"} ${Math.abs(value).toFixed(2)}`}
@@ -70,35 +77,28 @@ export function Delta({ value }: { value: number | null }) {
 
 /* ---------- layout primitives ---------- */
 
-export function StatCard({
-  eyebrow,
-  value,
-  hint,
-  icon,
-  accent = false,
+/** Title row shared by the manager and employee dashboards. */
+export function PageHeader({
+  leading,
+  title,
+  subtitle,
+  action,
 }: {
-  eyebrow: string;
-  value: ReactNode;
-  hint?: ReactNode;
-  icon?: ReactNode;
-  accent?: boolean;
+  leading: ReactNode;
+  title: string;
+  subtitle: ReactNode;
+  action?: ReactNode;
 }) {
   return (
-    <div
-      className={`relative overflow-hidden rounded-2xl border p-5 ${
-        accent
-          ? "border-ink-800 bg-ink-900 text-white"
-          : "border-frost-200 bg-white text-ink-900"
-      }`}
-    >
-      <div className="flex items-start justify-between">
-        <p className={`eyebrow ${accent ? "text-glacier-300" : "text-ink-600/70"}`}>{eyebrow}</p>
-        {icon && <span className={accent ? "text-glacier-400" : "text-glacier-500"}>{icon}</span>}
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 items-center gap-4">
+        {leading}
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">{title}</h1>
+          <p className="mt-0.5 text-sm text-muted">{subtitle}</p>
+        </div>
       </div>
-      <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">{value}</p>
-      {hint && (
-        <p className={`mt-1 text-xs ${accent ? "text-frost-300/80" : "text-ink-600/70"}`}>{hint}</p>
-      )}
+      {action}
     </div>
   );
 }
@@ -107,7 +107,7 @@ export function SectionTitle({ eyebrow, title, action }: { eyebrow?: string; tit
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
-        {eyebrow && <p className="eyebrow text-glacier-600">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow text-glacier-700">{eyebrow}</p>}
         <h2 className="mt-1 text-lg font-semibold tracking-tight text-ink-900">{title}</h2>
       </div>
       {action}
