@@ -10,6 +10,9 @@ import { ReviewForm, type MonthOption } from "./review-form";
 
 export const metadata: Metadata = { title: "Review · CrystalGrowSync" };
 
+// Server Actions on this page call the AI, which can need two attempts.
+export const maxDuration = 60;
+
 export default async function ReviewPage({ params }: PageProps<"/manager/review/[employeeId]">) {
   const manager = await requireUser("manager");
   const { employeeId } = await params;

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/dal";
-import { formatMonth, getMyReviews, getUserNames, overall } from "@/lib/data";
+import { formatMonth, getGrowthPlans, getMyReviews, getUserNames, overall } from "@/lib/data";
 import { SCORE_DIMENSIONS } from "@/lib/types";
 import { AppHeader } from "@/components/app-header";
 import { ReviewTimeline } from "@/components/review-timeline";
 import { TrendChart } from "@/components/trend-chart";
+import { GrowthPlanSection } from "./growth-plan";
 import {
   Avatar,
   Icon,
@@ -18,9 +19,13 @@ import {
 
 export const metadata: Metadata = { title: "My growth · CrystalGrowSync" };
 
+// Server Actions on this page call the AI, which can need two attempts.
+export const maxDuration = 60;
+
 export default async function EmployeePage() {
   const user = await requireUser("employee");
   const reviews = await getMyReviews(user.id);
+  const growth = await getGrowthPlans(user.id, reviews);
   // names of everyone who wrote a review, plus the current manager
   const names = await getUserNames([...reviews.map((r) => r.manager_id), user.manager_id ?? ""]);
   const managerName = user.manager_id ? (names.get(user.manager_id) ?? null) : null;
@@ -114,6 +119,8 @@ export default async function EmployeePage() {
                 icon={Icon.calendar}
               />
             </div>
+
+            {growth.ready && <GrowthPlanSection plans={growth.plans} reviews={reviews} />}
 
             <div className="mt-10 grid gap-8 lg:grid-cols-[340px_1fr]">
               {/* Left rail: breakdown + chart */}

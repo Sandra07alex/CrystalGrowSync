@@ -1,5 +1,7 @@
 import "server-only";
 import { supabase } from "@/lib/supabase";
+import { parsePlan } from "@/lib/ai/parse";
+import type { GrowthPlan } from "@/lib/ai/types";
 import type { AppUser, Review } from "@/lib/types";
 
 /** First day of the current month in India time, as "YYYY-MM-01". */
@@ -126,4 +128,38 @@ export async function getUserName(id: string | null): Promise<string | null> {
   if (!id) return null;
   const { data } = await supabase.from("app_users").select("full_name").eq("id", id).maybeSingle();
   return data?.full_name ?? null;
+}
+
+/** Every full name, used to strip names from AI prompts. */
+export async function getAllNames(): Promise<string[]> {
+  const { data, error } = await supabase.from("app_users").select("full_name");
+  if (error) throw new Error(`Could not load names: ${error.message}`);
+  return (data ?? []).map((u) => u.full_name as string);
+}
+
+/**
+ * An employee's growth plans, newest first. `ready` is false when the
+ * growth_plans migration has not been run, so the page can still load.
+ */
+export async function getGrowthPlans(
+  employeeId: string,
+  reviews: Review[],
+): Promise<{ ready: boolean; plans: GrowthPlan[] }> {
+  const { data, error } = await supabase
+    .from("growth_plans")
+    .select("*")
+    .eq("employee_id", employeeId)
+    .order("based_on_month", { ascending: false });
+  if (error) {
+    if (error.code === "PGRST205" || error.code === "42P01") return { ready: false, plans: [] };
+    throw new Error(`Could not load growth plans: ${error.message}`);
+  }
+  const known = new Set(reviews.map((r) => r.review_month));
+  const plans = (data ?? []).flatMap((row) => {
+    const content = parsePlan(row, known);
+    return content
+      ? [{ ...content, id: row.id as string, based_on_month: row.based_on_month as string, created_at: row.created_at as string }]
+      : [];
+  });
+  return { ready: true, plans };
 }

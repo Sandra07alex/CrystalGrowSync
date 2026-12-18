@@ -4,19 +4,19 @@ Internal tool for Crystal Group to run monthly performance check-ins for a team 
 
 - **Managers** score each team member monthly (1–5) on Output Quality, Attendance and Teamwork, with a written comment.
 - **Employees** see their score history and manager feedback as a timeline.
-- **AI** feature — to be decided (Phase 6).
+- **AI** coaches managers while they write a review, and turns an employee's reviews into a growth plan they can track.
 
 ## Tech stack
 
 - Next.js (App Router, TypeScript) + Tailwind CSS
 - Supabase (Postgres)
-- Free AI API (TBD)
+- Google Gemini API (free tier)
 
 ## Getting started
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in your Supabase URL and anon key
+cp .env.example .env.local   # then fill in the Supabase, session and Gemini values
 npm run dev
 ```
 
@@ -28,7 +28,8 @@ Open http://localhost:3000.
 2. In **SQL Editor**, run `supabase/migrations/20261217000000_init_schema.sql`.
 3. Then run `supabase/seed.sql` (safe to re-run; it resets the demo data).
 4. Then run `supabase/migrations/20261217010000_security_hardening.sql` (least-privilege grants, tighter insert policy).
-5. Copy the project URL and anon key from **Project Settings → API** into `.env.local`.
+5. Then run `supabase/migrations/20261218000000_growth_plans.sql` (AI growth plans).
+6. Copy the project URL and anon key from **Project Settings → API** into `.env.local`.
 
 ### Schema
 
@@ -94,6 +95,29 @@ Reviews are final once submitted: the client has no update/delete permission (se
 - **Score trend**: server-rendered SVG chart (no chart library) of all three areas plus the overall average, with the 3–5 "in range" band shaded.
 - **Review timeline**, newest first: each month shows the overall score and change, each area's score with its own change vs the previous month, the manager's full comment, who wrote it and when it was submitted. Reviews submitted after their month ended are tagged **Late review**.
 
+## AI features
+
+Monthly reviews tend to fail in two ways: managers judge the month in isolation and write vague comments, and employees read the feedback but do nothing with it. The AI works on those two problems.
+
+**Manager: review coach** (on the review page, after the three scores are set)
+- Compares this month with earlier reviews and points out patterns, with the months behind each one.
+- Checks the draft comment for wording that contradicts a score, is too vague to act on, or reads as harsh.
+- Suggests areas to improve and a feedback draft the manager can use, edit, undo or ignore.
+
+**Employee: growth plan** (on `/employee`)
+- Shows strengths and improvement areas from their scores and their manager's comments.
+- Sets one or two goals with small steps. Each goal starts from the current score and aims one point higher (or keeps a 5).
+- When the next review arrives, the plan shows whether each goal moved. "Update my plan" gives the AI that result, so the next plan builds on it. Earlier plans are kept.
+
+**Limits we enforce in code, not just in the prompt**
+- The AI never sets a score or submits a review. Averages, targets and progress are calculated by the app.
+- Each insight must name a month that has a review, and each quote must appear in the draft. Anything else is dropped. This does not prove the wording is right, so AI text is labelled and people are told to check it.
+- When the AI lacks an example it writes `[add …]`. A review cannot be submitted until those are replaced.
+- Names of everyone in `app_users` are replaced with placeholders before a prompt is sent, because Google may use free-tier content to improve its products. Comments, scores and job titles are still sent, so use a paid tier for real staff data.
+- If the AI fails or hits its limit, reviews and timelines keep working.
+
+**Setup:** create a free key at https://aistudio.google.com/apikey, put it in `.env.local` as `AI_API_KEY`, and restart the server. The key stays on the server. The default model is `gemini-4-hydrogen`, with `gemini-3.8-flash` as a fallback; change them with `AI_MODEL`. All provider code is in `src/lib/ai/provider.ts`.
+
 ## Roadmap
 
 | Phase | Scope | Status |
@@ -103,5 +127,5 @@ Reviews are final once submitted: the client has no update/delete permission (se
 | 3 | Hardcoded login + role routing | Done |
 | 4 | Manager dashboard (score + comment + submit) | Done |
 | 5 | Employee timeline | Done |
-| 6 | AI feature | Planned |
+| 6 | AI review coach + growth plans | Done |
 | 7 | Polish + deploy | Planned |

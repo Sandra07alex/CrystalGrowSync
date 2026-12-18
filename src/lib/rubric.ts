@@ -43,3 +43,6 @@ export const DIMENSION_KEYS = Object.keys(RUBRIC) as DimensionKey[];
 
 export const COMMENT_MIN = 20;
 export const COMMENT_MAX = 2000;
+
+/** The AI leaves "[add …]" where it has no facts. Those must be filled in before submitting. */
+export const PLACEHOLDER = /\[add\b[^\]]*\]/i;

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { requireUser } from "@/lib/dal";
 import { getTeamMember, reviewableMonths } from "@/lib/data";
-import { COMMENT_MAX, COMMENT_MIN, DIMENSION_KEYS, type DimensionKey } from "@/lib/rubric";
+import { COMMENT_MAX, COMMENT_MIN, DIMENSION_KEYS, PLACEHOLDER, type DimensionKey } from "@/lib/rubric";
 import type { NewReview, Score } from "@/lib/types";
 
 export interface ReviewFormState {
@@ -57,6 +57,8 @@ export async function submitReview(
     fieldErrors.comment = `Write at least ${COMMENT_MIN} characters so the feedback is useful.`;
   } else if (comment.length > COMMENT_MAX) {
     fieldErrors.comment = `Keep it under ${COMMENT_MAX} characters.`;
+  } else if (PLACEHOLDER.test(comment)) {
+    fieldErrors.comment = "Replace the [add …] placeholders with real details, or delete them.";
   }
   if (Object.keys(fieldErrors).length) {
     return { error: "Please fix the highlighted fields.", fieldErrors, values };

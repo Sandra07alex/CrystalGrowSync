@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { submitReview, type ReviewFormState } from "@/app/actions/reviews";
-import { COMMENT_MAX, COMMENT_MIN, DIMENSION_KEYS, RUBRIC, type DimensionKey } from "@/lib/rubric";
+import { COMMENT_MAX, COMMENT_MIN, DIMENSION_KEYS, PLACEHOLDER, RUBRIC, type DimensionKey } from "@/lib/rubric";
 import { ScoreBadge, band } from "@/components/ui";
+import { ReviewCoach } from "./review-coach";
 
 export interface MonthOption {
   value: string;
@@ -37,11 +38,13 @@ export function ReviewForm({
   const picked = DIMENSION_KEYS.map((k) => scores[k]).filter(Boolean) as number[];
   const overall = picked.length === 3 ? picked.reduce((a, b) => a + b, 0) / 3 : null;
   const len = comment.trim().length;
+  const hasPlaceholder = PLACEHOLDER.test(comment);
+  const commentOk = len >= COMMENT_MIN && len <= COMMENT_MAX && !hasPlaceholder;
   // Server errors stay visible only until the manager fixes that field.
   const serverFe = state.fieldErrors ?? {};
   const fe: typeof serverFe = {
     review_month: month === state.values?.review_month ? serverFe.review_month : undefined,
-    comment: len < COMMENT_MIN || len > COMMENT_MAX ? serverFe.comment : undefined,
+    comment: commentOk ? undefined : serverFe.comment,
     ...Object.fromEntries(DIMENSION_KEYS.map((k) => [k, scores[k] ? undefined : serverFe[k]])),
   };
   const hasOpenFieldErrors = Object.values(fe).some(Boolean);
@@ -177,12 +180,23 @@ export function ReviewForm({
             className="mt-3 block w-full resize-y rounded-xl border border-frost-300 px-3.5 py-3 text-sm leading-relaxed text-ink-900 placeholder:text-ink-600/40 focus:border-glacier-500 focus:outline-none focus:ring-4 focus:ring-glacier-500/15"
           />
           <div className="mt-1.5 flex justify-between text-xs">
-            <span className="text-score-1">{fe.comment}</span>
+            <span className="text-score-1">
+              {hasPlaceholder ? "Replace the [add …] placeholders with real details, or delete them." : fe.comment}
+            </span>
             <span className={len < COMMENT_MIN ? "text-ink-600/50" : "text-[#0b8a7e]"}>
               {len < COMMENT_MIN ? `${COMMENT_MIN - len} more characters needed` : `${len} characters`}
             </span>
           </div>
         </div>
+
+        <ReviewCoach
+          employeeId={employeeId}
+          firstName={firstName}
+          month={month}
+          scores={scores}
+          comment={comment}
+          onUse={setComment}
+        />
       </div>
 
       {/* Summary sidebar */}
@@ -206,8 +220,8 @@ export function ReviewForm({
             ))}
             <div className="flex items-center justify-between pt-1">
               <dt className="text-frost-200/80">Feedback</dt>
-              <dd className={len >= COMMENT_MIN ? "text-glacier-300" : "text-frost-300/40"}>
-                {len >= COMMENT_MIN ? "✓ Ready" : "—"}
+              <dd className={commentOk ? "text-glacier-300" : "text-frost-300/40"}>
+                {commentOk ? "✓ Ready" : "—"}
               </dd>
             </div>
           </dl>
