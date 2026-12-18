@@ -36,7 +36,7 @@ export default async function ReviewPage({ params }: PageProps<"/manager/review/
 
       <section className="relative overflow-hidden bg-ink-900 text-white">
         <div className="bg-facets absolute inset-0" />
-        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
+        <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6">
           <Link href="/manager" className="text-sm text-frost-200/70 hover:text-white">
             ← Back to roster
           </Link>
@@ -61,7 +61,7 @@ export default async function ReviewPage({ params }: PageProps<"/manager/review/
         </div>
       </section>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
         {currentReview && (
           <div className="mb-8 rounded-2xl border border-score-5/30 bg-score-5/5 p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">

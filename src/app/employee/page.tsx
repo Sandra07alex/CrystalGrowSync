@@ -46,7 +46,7 @@ export default async function EmployeePage() {
       <section className="relative overflow-hidden bg-ink-900 text-white">
         <div className="bg-facets absolute inset-0" />
         <div className="absolute -right-20 -top-28 h-80 w-80 rounded-full bg-glacier-500/20 blur-3xl" />
-        <div className="relative mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-24 pt-10 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+        <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-24 pt-10 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div className="flex items-center gap-4">
             <Avatar name={user.full_name} size="lg" />
             <div>
@@ -67,7 +67,7 @@ export default async function EmployeePage() {
         </div>
       </section>
 
-      <main className="mx-auto -mt-16 w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
+      <main className="mx-auto -mt-16 w-full max-w-7xl flex-1 px-4 pb-16 sm:px-6">
         {reviews.length === 0 ? (
           <div className="relative rounded-2xl border border-frost-200 bg-white p-10 text-center">
             <p className="text-lg font-semibold text-ink-900">No reviews yet</p>
@@ -147,7 +147,7 @@ export default async function EmployeePage() {
               </aside>
 
               {/* Timeline */}
-              <section>
+              <section id="timeline" className="scroll-mt-24">
                 <SectionTitle
                   eyebrow="Scores and manager feedback"
                   title="Review timeline"

@@ -1,26 +1,59 @@
+import Link from "next/link";
 import { logout } from "@/app/actions/auth";
 import type { AppUser } from "@/lib/types";
 import { Wordmark } from "@/components/brand";
 import { Avatar, Icon } from "@/components/ui";
 
-export function AppHeader({ user }: { user: AppUser }) {
+export interface NavTab {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+  active?: boolean;
+}
+
+const TABS: Record<AppUser["role"], NavTab[]> = {
+  manager: [
+    { href: "/manager", label: "Dashboard", icon: Icon.gauge },
+    { href: "/manager#team", label: "Team", icon: Icon.users },
+    { href: "/manager#activity", label: "Activity", icon: Icon.calendar },
+  ],
+  employee: [
+    { href: "/employee", label: "My growth", icon: Icon.trendUp },
+    { href: "/employee#timeline", label: "Timeline", icon: Icon.calendar },
+  ],
+};
+
+export function AppHeader({ user, active = 0 }: { user: AppUser; active?: number }) {
+  const tabs = TABS[user.role];
   return (
-    <header className="sticky top-0 z-20 border-b border-ink-800 bg-ink-900/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-4">
-          <Wordmark tone="light" />
-          <span className="hidden h-6 w-px bg-ink-700 sm:block" />
-          <span className="eyebrow hidden rounded-full border border-glacier-500/30 bg-glacier-500/10 px-2.5 py-1 !text-[10px] text-glacier-300 sm:inline-block">
-            {user.role === "manager" ? "Manager workspace" : "My growth"}
-          </span>
-        </div>
+    <header className="sticky top-0 z-20 border-b border-frost-200 bg-white/90 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <Link href="/" aria-label="Home">
+          <Wordmark />
+        </Link>
+
+        <nav className="hidden items-center gap-1 md:flex">
+          {tabs.map((t, i) => (
+            <Link
+              key={t.href}
+              href={t.href}
+              className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition ${
+                i === active
+                  ? "border border-glacier-500/30 bg-glacier-500/5 text-glacier-700"
+                  : "border border-transparent text-ink-600 hover:bg-frost-50 hover:text-ink-900"
+              }`}
+            >
+              <span className="[&_svg]:h-[18px] [&_svg]:w-[18px]">{t.icon}</span>
+              {t.label}
+            </Link>
+          ))}
+        </nav>
 
         <div className="flex items-center gap-3">
-          <div className="hidden text-right sm:block">
-            <p className="text-sm font-medium text-white">{user.full_name}</p>
-            <p className="text-xs text-frost-300/70">
-              {user.job_title}
-              {user.department ? ` · ${user.department}` : ""}
+          <div className="hidden text-right lg:block">
+            <p className="text-sm font-medium text-ink-900">{user.full_name}</p>
+            <p className="text-xs capitalize text-ink-600/70">
+              {user.role} · {user.department}
             </p>
           </div>
           <Avatar name={user.full_name} />
@@ -28,7 +61,7 @@ export function AppHeader({ user }: { user: AppUser }) {
             <button
               type="submit"
               title="Log out"
-              className="flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-1.5 text-sm text-frost-200 transition hover:border-glacier-500/50 hover:bg-ink-800 hover:text-white"
+              className="flex items-center gap-1.5 rounded-xl border border-frost-200 px-3 py-2 text-sm text-ink-600 transition hover:border-frost-300 hover:bg-frost-50 hover:text-ink-900"
             >
               {Icon.logout}
               <span className="hidden sm:inline">Log out</span>
