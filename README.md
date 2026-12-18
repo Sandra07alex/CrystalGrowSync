@@ -56,9 +56,11 @@ Seed data covers **Aug–Nov 2026**; December is left open so there are reviews 
 
 Check the connection any time with `npm run db:check`.
 
-## Login (demo)
+## Landing page and login (demo)
 
-Pick a name on `/login` and enter the demo PIN (`DEMO_PIN`, default **1234**).
+`/` is the public landing page: hero, features for managers and employees, how it works, the scoring scale, Crystal Group values and a **sign-in section** (`#signin`). `/login` shows the same sign-in panel on its own (protected pages redirect there). Logging out returns to `/`.
+
+The sign-in panel has a **Manager / Employee toggle**. It filters the name list to that role and offers a one-click demo user. Pick a name and enter the demo PIN (`DEMO_PIN`, default **1234**). Already signed in? The panel shows a shortcut to your dashboard instead.
 
 | Try as | Username | Lands on |
 |---|---|---|
