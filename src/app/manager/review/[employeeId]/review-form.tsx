@@ -5,6 +5,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { submitReview, type ReviewFormState } from "@/app/actions/reviews";
 import { COMMENT_MAX, COMMENT_MIN, DIMENSION_KEYS, PLACEHOLDER, RUBRIC, type DimensionKey } from "@/lib/rubric";
 import { ScoreBadge, band } from "@/components/ui";
+import type { MonthScores } from "@/components/ai/parts";
 import { ReviewCoach } from "./review-coach";
 
 export interface MonthOption {
@@ -19,11 +20,14 @@ export function ReviewForm({
   firstName,
   months,
   lastScores,
+  history,
 }: {
   employeeId: string;
   firstName: string;
   months: MonthOption[];
   lastScores: Partial<Record<DimensionKey, number>> | null;
+  /** Past scores, oldest first, so the coach can show them next to this month. */
+  history: MonthScores[];
 }) {
   const action = submitReview.bind(null, employeeId);
   const [state, formAction, pending] = useActionState<ReviewFormState, FormData>(action, {});
@@ -195,6 +199,7 @@ export function ReviewForm({
           month={month}
           scores={scores}
           comment={comment}
+          history={history}
           onUse={setComment}
         />
       </div>

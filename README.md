@@ -115,7 +115,7 @@ Monthly reviews tend to fail in two ways: managers judge the month in isolation 
 - Names of everyone in `app_users` are replaced with placeholders before a prompt is sent, because Google may use free-tier content to improve its products. Comments, scores and job titles are still sent, so use a paid tier for real staff data.
 - If the AI fails or hits its limit, reviews and timelines keep working.
 
-**Setup:** create a free key at https://aistudio.google.com/apikey, put it in `.env.local` as `AI_API_KEY`, and restart the server. The key stays on the server. The default model is `gemini-4-hydrogen`, with `gemini-3.8-flash` as a fallback; change them with `AI_MODEL`. All provider code is in `src/lib/ai/provider.ts`.
+**Setup:** create a free key at https://aistudio.google.com/apikey, put it in `.env.local` as `AI_API_KEY`, and restart the server. The key stays on the server. The default model is `gemini-3.5-flash-lite` (answers in seconds), with `gemini-4-hydrogen` as a fallback; change them with `AI_MODEL`. All provider code is in `src/lib/ai/provider.ts`.
 
 ## Roadmap
 

@@ -6,10 +6,13 @@ import "server-only";
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const API_REVISION = "2026-05-20";
-/** Tried in order: each model has its own free quota, so the second is a fallback. */
-const DEFAULT_MODELS = "gemini-4-hydrogen,gemini-3.8-flash";
+/**
+ * Tried in order. The lite model answers in seconds. The larger free models are
+ * often overloaded (503s and long stalls), so one is only the fallback.
+ */
+const DEFAULT_MODELS = "gemini-3.5-flash-lite,gemini-4-hydrogen";
 /** Per attempt. Two attempts must fit inside the pages' maxDuration (60s). */
-const TIMEOUT_MS = 25_000;
+const TIMEOUT_MS = 20_000;
 
 export type AiErrorCode = "no_key" | "bad_key" | "quota" | "timeout" | "unavailable" | "bad_output";
 

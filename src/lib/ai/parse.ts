@@ -20,7 +20,12 @@ function knownMonths(v: unknown, known: Set<string>): string[] {
 }
 
 function evidence(v: Obj, known: Set<string>): Evidence | null {
-  const e = { title: str(v.title, 120), detail: str(v.detail, 400), months: knownMonths(v.months, known) };
+  const e: Evidence = {
+    title: str(v.title, 120),
+    detail: str(v.detail, 400),
+    months: knownMonths(v.months, known),
+    ...(isArea(v.area) && { area: v.area }),
+  };
   return e.title && e.detail && e.months.length ? e : null;
 }
 

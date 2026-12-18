@@ -108,6 +108,10 @@ export default async function ReviewPage({ params }: PageProps<"/manager/review/
                 ? { output_quality: last.output_quality, attendance: last.attendance, teamwork: last.teamwork }
                 : null
             }
+            history={[...member.reviews].reverse().map((r) => ({
+              month: r.review_month,
+              scores: { output_quality: r.output_quality, attendance: r.attendance, teamwork: r.teamwork },
+            }))}
           />
         )}
 

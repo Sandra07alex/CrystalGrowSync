@@ -6,6 +6,8 @@ export interface Evidence {
   detail: string;
   /** "YYYY-MM-01", always months that really have a review. */
   months: string[];
+  /** The score this is about, if it is about one. Missing on older saved plans. */
+  area?: DimensionKey;
 }
 
 export interface ReviewInsight extends Evidence {

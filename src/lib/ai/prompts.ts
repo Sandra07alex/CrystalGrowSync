@@ -43,8 +43,9 @@ Return:
 const area = { type: "string", enum: DIMENSION_KEYS };
 const text = { type: "string" };
 const evidence = {
-  title: text,
-  detail: { type: "string", description: "One or two sentences." },
+  area: { type: "string", enum: [...DIMENSION_KEYS, "general"], description: "The score this is about." },
+  title: { type: "string", description: "At most 6 words." },
+  detail: { type: "string", description: "One or two short sentences, 30 words at most." },
   months: { type: "array", items: { type: "string", description: "YYYY-MM" } },
 };
 const object = (properties: Record<string, object>) => ({
