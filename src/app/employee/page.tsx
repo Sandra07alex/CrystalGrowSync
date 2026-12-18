@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { requireUser } from "@/lib/dal";
-import { getGrowthPlans, getMyReviews, getUserNames, overall } from "@/lib/data";
+import { getGrowthPlans, getMyReviews, getUserNames } from "@/lib/data";
 import { DIMENSION_KEYS, RUBRIC, type DimensionKey } from "@/lib/rubric";
 import type { Score } from "@/lib/types";
 import { AppHeader } from "@/components/app-header";
 import { LatestReview, ReviewTimeline } from "@/components/review-timeline";
-import { ChartSlider, type Slide } from "@/components/charts/chart-slider";
-import { TrendChart } from "@/components/trend-chart";
+import { ChartSlider } from "@/components/charts/chart-slider";
+import { scoreSlides } from "@/components/charts/score-slides";
 import { GrowthPlanSection } from "./growth-plan";
 import { Avatar, PageHeader, ScoreBadge, SectionTitle } from "@/components/ui";
 
@@ -33,35 +33,7 @@ export default async function EmployeePage() {
   const ranked = latest
     ? [...DIMENSION_KEYS].sort((a, b) => latest[b] - latest[a] || averages[b] - averages[a])
     : [];
-  // one graph per slide: overall first, then each area
-  const oldestFirst = [...reviews].reverse();
-  const slides: Slide[] =
-    latest && prev
-      ? [
-          {
-            key: "overall",
-            label: "Overall",
-            content: (
-              <TrendChart
-                label="Overall score"
-                points={oldestFirst.map((r) => ({ month: r.review_month, value: overall(r) }))}
-                note="The average of your three areas each month."
-              />
-            ),
-          },
-          ...DIMENSION_KEYS.map((k) => ({
-            key: k,
-            label: RUBRIC[k].label,
-            content: (
-              <TrendChart
-                label={RUBRIC[k].label}
-                points={oldestFirst.map((r) => ({ month: r.review_month, value: r[k] }))}
-                note={RUBRIC[k].levels[latest[k]]}
-              />
-            ),
-          })),
-        ]
-      : [];
+  const slides = scoreSlides(reviews);
 
   return (
     <>
@@ -99,7 +71,7 @@ export default async function EmployeePage() {
 
             <section id="timeline" className="mt-8 scroll-mt-32 md:scroll-mt-24">
               <SectionTitle title="Earlier reviews" />
-              <ReviewTimeline reviews={reviews} names={names} />
+              <ReviewTimeline reviews={reviews.slice(1)} names={names} />
             </section>
           </>
         )}

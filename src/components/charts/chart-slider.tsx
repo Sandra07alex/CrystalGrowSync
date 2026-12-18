@@ -9,7 +9,7 @@ export interface Slide {
 }
 
 /** One full-width chart at a time. Change it with the tabs, the arrows or a swipe. */
-export function ChartSlider({ label, slides }: { label: string; slides: Slide[] }) {
+export function ChartSlider({ label, slides, compact = false }: { label: string; slides: Slide[]; compact?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -72,7 +72,7 @@ export function ChartSlider({ label, slides }: { label: string; slides: Slide[] 
             role="group"
             aria-label={`${s.label}, ${i + 1} of ${slides.length}`}
             inert={i !== active}
-            className="flex w-full shrink-0 snap-start snap-always flex-col justify-center px-5 py-6 sm:px-8 sm:py-8"
+            className={`flex w-full shrink-0 snap-start snap-always flex-col justify-center px-5 py-6 sm:px-8 ${compact ? "lg:py-4" : "sm:py-8"}`}
           >
             {s.content}
           </div>

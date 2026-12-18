@@ -99,10 +99,9 @@ export function LatestReview({
   );
 }
 
-/** Reviews before the latest one, newest first. Each month opens on click. */
+/** The given reviews, newest first. Each month opens on click. */
 export function ReviewTimeline({ reviews, names }: { reviews: Review[]; names: Names }) {
-  const earlier = reviews.slice(1);
-  if (earlier.length === 0) {
+  if (reviews.length === 0) {
     return (
       <p className="rounded-2xl border border-frost-200 bg-white p-6 text-sm text-muted">
         This is your first review. Earlier months will collect here.
@@ -111,8 +110,8 @@ export function ReviewTimeline({ reviews, names }: { reviews: Review[]; names: N
   }
   return (
     <ol className="divide-y divide-frost-200 overflow-hidden rounded-2xl border border-frost-200 bg-white">
-      {earlier.map((r, i) => {
-        const prev = earlier[i + 1] ?? null;
+      {reviews.map((r, i) => {
+        const prev = reviews[i + 1] ?? null;
         return (
           <li key={r.id}>
             <details className="group">
